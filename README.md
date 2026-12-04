@@ -6,17 +6,17 @@
 
 | Student ID | GitHub | Contribution |
 |---|---|---|
-| **73599** | PASTE-GITHUB-USERNAME | Part 2 of the presentation: architecture, database and Flyway schema, REST API, error handling, automated tests, live demo, Docker and deployment. Code review of the AI integration. |
+| **73599** | vistula-team-project-73599 | Part 2 of the presentation: architecture, database and Flyway schema, REST API, error handling, automated tests, live demo, Docker and deployment. Code review of the AI integration. |
 | **74169** | PASTE-GITHUB-USERNAME | Part 1 of the presentation: LLM theory, chat APIs and providers, prompt engineering, structured output, Spring AI configuration and `SpringAiQuizGenerator`. Code review of the backend. |
 
 We designed the demo application together. The Git history and pull requests show each person's commits.
 
 ## Links
 
-- GitHub repository: PASTE-YOUR-REPOSITORY-URL
+- GitHub repository: https://github.com/vistula-team-project-73599/presentation-a15-llm-java
 - YouTube recording: PASTE-YOUTUBE-URL
-- PowerPoint: [presentation.pptx](presentation.pptx) (has full speaker notes)
-- Hosted demo: PASTE-RENDER-URL (the first load after a quiet period takes up to a minute)
+- PowerPoint: [presentation.pptx](presentation.pptx)
+- Hosted demo: https://presentation-a15-llm-java.onrender.com/
 
 ## Learning objectives
 
