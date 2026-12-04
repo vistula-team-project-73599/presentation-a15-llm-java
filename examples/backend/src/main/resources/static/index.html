@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Quiz Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>AI Quiz Generator</h1>
+    <p class="sub">A15 – LLM-powered Java application · Students 73599 &amp; 74169 · Model: <span id="model">…</span></p>
+  </header>
+
+  <form id="generate-form" class="panel">
+    <h2>Generate a quiz with AI</h2>
+    <div class="row">
+      <div>
+        <label for="topic">Topic</label>
+        <input id="topic" maxlength="200" placeholder="e.g. Java collections, Photosynthesis, World War II" required>
+      </div>
+      <div>
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty">
+          <option>EASY</option><option selected>MEDIUM</option><option>HARD</option>
+        </select>
+      </div>
+      <div>
+        <label for="count">Questions</label>
+        <input id="count" type="number" min="1" max="10" value="5" required>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="generate-btn" type="submit">Generate quiz</button>
+      <span class="meta">The model's answer is validated before it is saved.</span>
+    </div>
+  </form>
+
+  <div id="error-box" class="error-box" hidden></div>
+  <p id="status" role="status"></p>
+
+  <section class="panel">
+    <h2>Saved quizzes</h2>
+    <div class="row2">
+      <div>
+        <label for="filter-topic">Search topic</label>
+        <input id="filter-topic" placeholder="Type to filter">
+      </div>
+      <div>
+        <label for="filter-difficulty">Difficulty</label>
+        <select id="filter-difficulty">
+          <option value="">All</option><option>EASY</option><option>MEDIUM</option><option>HARD</option>
+        </select>
+      </div>
+    </div>
+    <div id="quiz-list" style="margin-top:1rem"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Statistics (SQL GROUP BY)</h2>
+    <div id="stats" class="stats"></div>
+  </section>
+</main>
+<script src="api.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  async function loadInfo() {
+    try {
+      const info = await api("GET", "/api/info");
+      $("model").textContent = `${info.model} (${info.provider})`;
+    } catch (e) { $("model").textContent = "unknown"; }
+  }
+
+  async function loadQuizzes() {
+    const params = new URLSearchParams();
+    if ($("filter-topic").value.trim()) params.set("topic", $("filter-topic").value.trim());
+    if ($("filter-difficulty").value) params.set("difficulty", $("filter-difficulty").value);
+    try {
+      const quizzes = await api("GET", "/api/quizzes" + (params.size ? "?" + params : ""));
+      const list = $("quiz-list");
+      list.innerHTML = "";
+      if (!quizzes.length) { list.innerHTML = params.size ? '<p class="meta">No quizzes match the filters.</p>' : '<p class="meta">No quizzes yet. Generate your first one above.</p>'; return; }
+      for (const q of quizzes) {
+        const div = document.createElement("div");
+        div.className = "quiz-card panel";
+        const left = document.createElement("div");
+        const link = document.createElement("a");
+        link.href = "quiz.html?id=" + q.id;
+        link.textContent = q.title;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${q.topic} · ${q.questionCount} questions · ${q.model} · ${new Date(q.createdAt).toLocaleString()}`;
+        left.append(link, meta);
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = q.difficulty;
+        div.append(left, badge);
+        list.appendChild(div);
+      }
+    } catch (e) { showError(e); }
+  }
+
+  async function loadStats() {
+    try {
+      const s = await api("GET", "/api/stats");
+      const box = $("stats");
+      box.innerHTML = "";
+      const add = (label, value) => {
+        const d = document.createElement("div");
+        const b = document.createElement("b"); b.textContent = value;
+        d.append(b, document.createTextNode(label));
+        box.appendChild(d);
+      };
+      add("quizzes", s.totalQuizzes);
+      add("questions", s.totalQuestions);
+      for (const r of s.byDifficulty) add(`${r.difficulty} quizzes (${r.questions} questions)`, r.quizzes);
+    } catch (e) { /* stats are optional */ }
+  }
+
+  $("generate-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    hideError();
+    const btn = $("generate-btn");
+    btn.disabled = true;
+    btn.textContent = "Generating… (the model is thinking)";
+    setStatus("");
+    try {
+      const quiz = await api("POST", "/api/quizzes/generate", {
+        topic: $("topic").value,
+        difficulty: $("difficulty").value,
+        questionCount: Number($("count").value),
+      });
+      location.href = "quiz.html?id=" + quiz.id;
+    } catch (e) {
+      showError(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generate quiz";
+    }
+  });
+
+  let timer;
+  $("filter-topic").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(loadQuizzes, 300); });
+  $("filter-difficulty").addEventListener("change", loadQuizzes);
+
+  loadInfo(); loadQuizzes(); loadStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz – AI Quiz Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← All quizzes</a></p>
+  <header>
+    <h1 id="title">Loading…</h1>
+    <p class="sub" id="meta"></p>
+  </header>
+
+  <div class="actions" style="margin-bottom:1rem">
+    <button id="mode-take" class="primary" type="button">Take quiz</button>
+    <button id="mode-edit" type="button">Edit</button>
+    <button id="delete-quiz" class="danger" type="button">Delete quiz</button>
+  </div>
+
+  <div id="error-box" class="error-box" hidden></div>
+  <p id="status" role="status"></p>
+
+  <!-- TAKE mode -->
+  <section id="take" class="panel"></section>
+
+  <!-- EDIT mode -->
+  <section id="edit" hidden>
+    <form id="quiz-form" class="panel">
+      <h2>Quiz details</h2>
+      <div class="row">
+        <div><label for="q-title">Title</label><input id="q-title" required maxlength="200"></div>
+        <div><label for="q-topic">Topic</label><input id="q-topic" required maxlength="200"></div>
+        <div><label for="q-difficulty">Difficulty</label>
+          <select id="q-difficulty"><option>EASY</option><option>MEDIUM</option><option>HARD</option></select></div>
+      </div>
+      <div class="actions"><button class="primary" type="submit">Save quiz details</button></div>
+    </form>
+    <div id="edit-questions"></div>
+    <div class="panel">
+      <h2>Add a question</h2>
+      <div id="new-question"></div>
+    </div>
+  </section>
+
+  <details class="panel" id="raw-panel">
+    <summary>Raw model response (what the AI actually returned)</summary>
+    <pre id="raw"></pre>
+  </details>
+</main>
+<script src="api.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const quizId = new URLSearchParams(location.search).get("id");
+  const LETTERS = ["A", "B", "C", "D"];
+  let quiz = null;
+
+  async function load() {
+    try {
+      quiz = await api("GET", "/api/quizzes/" + quizId);
+      $("title").textContent = quiz.title;
+      document.title = quiz.title + " – AI Quiz Generator";
+      $("meta").textContent = `${quiz.topic} · ${quiz.difficulty} · ${quiz.questions.length} questions · model: ${quiz.model}`;
+      $("raw").textContent = quiz.rawResponse || "(created by hand – no model response)";
+      renderTake();
+      renderEdit();
+    } catch (e) {
+      $("title").textContent = "Quiz not found";
+      showError(e);
+    }
+  }
+
+  // ---------- TAKE ----------
+  function renderTake() {
+    const box = $("take");
+    box.innerHTML = "";
+    if (!quiz.questions.length) { box.innerHTML = '<p class="meta">This quiz has no questions yet. Use Edit to add some.</p>'; return; }
+    const form = document.createElement("form");
+    quiz.questions.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      const h = document.createElement("p");
+      h.innerHTML = "<strong></strong>";
+      h.firstChild.textContent = `${i + 1}. ${q.text}`;
+      const ul = document.createElement("ul");
+      ul.className = "options";
+      LETTERS.forEach((L) => {
+        const li = document.createElement("li");
+        li.dataset.letter = L;
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio"; input.name = "q" + q.id; input.value = L;
+        const span = document.createElement("span");
+        span.textContent = `${L}. ${q["option" + L]}`;
+        label.append(input, span);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+      const expl = document.createElement("p");
+      expl.className = "explanation";
+      expl.hidden = true;
+      expl.textContent = q.explanation ? "Explanation: " + q.explanation : "";
+      div.append(h, ul, expl);
+      form.appendChild(div);
+    });
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const check = document.createElement("button");
+    check.className = "primary"; check.type = "submit"; check.textContent = "Check answers";
+    const result = document.createElement("strong");
+    result.id = "score";
+    actions.append(check, result);
+    form.appendChild(actions);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      let score = 0;
+      quiz.questions.forEach((q) => {
+        const chosen = form.querySelector(`input[name="q${q.id}"]:checked`);
+        const block = form.querySelector(`input[name="q${q.id}"]`).closest(".question");
+        block.querySelectorAll("li").forEach((li) => {
+          li.className = li.dataset.letter === q.correctOption ? "correct" : (chosen && chosen.value === li.dataset.letter ? "wrong" : "");
+        });
+        block.querySelector(".explanation").hidden = false;
+        if (chosen && chosen.value === q.correctOption) score++;
+      });
+      result.textContent = `Score: ${score} / ${quiz.questions.length}`;
+    });
+    box.appendChild(form);
+  }
+
+  // ---------- EDIT ----------
+  function questionForm(q, onSave, onDelete) {
+    const form = document.createElement("form");
+    form.className = "panel";
+    const field = (label, name, value, tag = "input") => {
+      const l = document.createElement("label"); l.textContent = label;
+      const el = document.createElement(tag); el.name = name; el.value = value || "";
+      if (name !== "explanation") el.required = true;
+      return [l, el];
+    };
+    form.append(...field("Question", "text", q && q.text, "textarea"));
+    const grid = document.createElement("div"); grid.className = "row2";
+    LETTERS.forEach((L) => { const d = document.createElement("div"); d.append(...field("Option " + L, "option" + L, q && q["option" + L])); grid.appendChild(d); });
+    form.appendChild(grid);
+    const lc = document.createElement("label"); lc.textContent = "Correct option";
+    const sel = document.createElement("select"); sel.name = "correctOption";
+    LETTERS.forEach((L) => sel.add(new Option(L, L)));
+    sel.value = (q && q.correctOption) || "A";
+    form.append(lc, sel, ...field("Explanation", "explanation", q && q.explanation, "textarea"));
+    const actions = document.createElement("div"); actions.className = "actions";
+    const save = document.createElement("button"); save.className = "primary"; save.type = "submit";
+    save.textContent = q ? "Save question" : "Add question";
+    actions.appendChild(save);
+    if (onDelete) {
+      const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "Delete question";
+      del.onclick = onDelete; actions.appendChild(del);
+    }
+    form.appendChild(actions);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      onSave(data);
+    });
+    return form;
+  }
+
+  function renderEdit() {
+    $("q-title").value = quiz.title;
+    $("q-topic").value = quiz.topic;
+    $("q-difficulty").value = quiz.difficulty;
+    const list = $("edit-questions");
+    list.innerHTML = "";
+    quiz.questions.forEach((q, i) => {
+      const h = document.createElement("h2"); h.textContent = `Question ${i + 1}`;
+      list.append(h, questionForm(q,
+        (data) => run(() => api("PUT", "/api/questions/" + q.id, data), "Question saved."),
+        () => confirm("Delete this question?") && run(() => api("DELETE", "/api/questions/" + q.id), "Question deleted.")));
+    });
+    const nq = $("new-question");
+    nq.innerHTML = "";
+    nq.appendChild(questionForm(null, (data) => run(() => api("POST", `/api/quizzes/${quizId}/questions`, data), "Question added.")));
+  }
+
+  async function run(action, message) {
+    hideError();
+    try {
+      await action();
+      await load();
+      setStatus(message);
+    } catch (e) { showError(e); }
+  }
+
+  $("quiz-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    run(() => api("PUT", "/api/quizzes/" + quizId, {
+      title: $("q-title").value, topic: $("q-topic").value, difficulty: $("q-difficulty").value,
+    }), "Quiz details saved.");
+  });
+
+  function setMode(edit) {
+    $("edit").hidden = !edit;
+    $("take").hidden = edit;
+    $("mode-edit").className = edit ? "primary" : "";
+    $("mode-take").className = edit ? "" : "primary";
+    hideError(); setStatus("");
+  }
+  $("mode-take").onclick = () => setMode(false);
+  $("mode-edit").onclick = () => setMode(true);
+  $("delete-quiz").onclick = async () => {
+    if (!confirm("Delete this quiz and all its questions?")) return;
+    try { await api("DELETE", "/api/quizzes/" + quizId); location.href = "index.html"; }
+    catch (e) { showError(e); }
+  };
+
+  load();
+</script>
+</body>
+</html>
