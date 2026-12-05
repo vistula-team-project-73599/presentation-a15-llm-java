@@ -2,3 +2,4 @@ http-client.private.env.json
 .env
 .idea/
 *.iml
+data/
