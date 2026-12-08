@@ -6,8 +6,8 @@
 
 | Student ID | GitHub | Contribution |
 |---|---|---|
-| **73599** | vistula-team-project-73599 | Part 2 of the presentation: architecture, database and Flyway schema, REST API, error handling, automated tests, live demo, Docker and deployment. Code review of the AI integration. |
-| **74169** | vistula-team-project-74169 | Part 1 of the presentation: LLM theory, chat APIs and providers, prompt engineering, structured output, Spring AI configuration and `SpringAiQuizGenerator`. Code review of the backend. |
+| **73599** – Damilare Oyefara | vistula-team-project-73599 | Part 2 of the presentation: architecture, database and Flyway schema, REST API, error handling, automated tests, live demo, Docker and deployment. Code review of the AI integration. |
+| **74169** – Sylvain Mwanangu | vistula-team-project-74169 | Part 1 of the presentation: LLM theory, chat APIs and providers, prompt engineering, structured output, Spring AI configuration and `SpringAiQuizGenerator`. Code review of the backend. |
 
 We designed the demo application together. The Git history and pull requests show each person's commits.
 
