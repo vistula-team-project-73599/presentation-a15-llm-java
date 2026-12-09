@@ -15,7 +15,7 @@ We designed the demo application together. The Git history and pull requests sho
 
 - GitHub repository: https://github.com/vistula-team-project-73599/presentation-a15-llm-java
 - YouTube recording: https://youtu.be/MjkzIf-nkw4
-- PowerPoint: [presentation.pptx](presentation.pptx)
+- PowerPoint: [presentation (Google Slides)](https://docs.google.com/presentation/d/1wfuE0kT01zxizSdFOgJIKRL0Rnb5Rd6H/edit?usp=sharing) · [download presentation.pptx](presentation.pptx)
 - Hosted demo: https://presentation-a15-llm-java.onrender.com/
 
 ## Learning objectives
