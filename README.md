@@ -14,7 +14,7 @@ We designed the demo application together. The Git history and pull requests sho
 ## Links
 
 - GitHub repository: https://github.com/vistula-team-project-73599/presentation-a15-llm-java
-- YouTube recording: PASTE-YOUTUBE-URL
+- YouTube recording: https://youtu.be/MjkzIf-nkw4
 - PowerPoint: [presentation.pptx](presentation.pptx)
 - Hosted demo: https://presentation-a15-llm-java.onrender.com/
 
@@ -34,20 +34,31 @@ After watching, you should be able to:
 
 | Time | Section | Speaker |
 |---|---|---|
-| 00:00 | Introduction, objectives, what we built | both |
-| 06:00 | How LLMs work: tokens, context, temperature, chat APIs, providers (+ live raw API calls) | 74169 |
-| 30:00 | Prompt engineering: system prompts, templates, prompt injection (+ live) | 74169 |
-| 41:00 | Structured output: records, `BeanOutputConverter`, validation, retries | 74169 |
-| 50:00 | Spring AI: dependency, configuration, `ChatClient`, secrets | 74169 |
-| 60:00 | Application: requirements, architecture, request flow, service boundary | 73599 |
-| 66:00 | Database: one-to-many schema, Flyway, JPA (+ live Supabase) | 73599 |
-| 73:00 | Code walkthrough: REST API, service, generator, errors, SQL, frontend (+ live IntelliJ) | 73599 |
-| 88:00 | Testing: unit, API and failure tests (+ live test run) | 73599 |
-| 97:00 | Live demo | 73599 |
-| 110:00 | Deployment: Docker, Render, Supabase, configuration | 73599 |
-| 116:00 | Limitations, key takeaways, references | both |
+| [00:00](https://youtu.be/MjkzIf-nkw4?t=0) | Introduction, objectives, what we built | both |
+| [03:52](https://youtu.be/MjkzIf-nkw4?t=232) | Part 1: how LLMs work (tokens, context, temperature, chat APIs, providers) | 74169 |
+| [12:01](https://youtu.be/MjkzIf-nkw4?t=721) | Live: calling the model and changing the temperature | 74169 |
+| [19:29](https://youtu.be/MjkzIf-nkw4?t=1169) | Live: Groq model list | 74169 |
+| [21:52](https://youtu.be/MjkzIf-nkw4?t=1312) | Prompt engineering: system prompts, templates | 74169 |
+| [24:56](https://youtu.be/MjkzIf-nkw4?t=1496) | Live: JSON without a schema | 74169 |
+| [28:28](https://youtu.be/MjkzIf-nkw4?t=1708) | Live: prompt injection | 74169 |
+| [31:22](https://youtu.be/MjkzIf-nkw4?t=1882) | Structured output: records, `BeanOutputConverter`, validation, retries | 74169 |
+| [36:44](https://youtu.be/MjkzIf-nkw4?t=2204) | Live: schema, converter, validator and failure modes | 74169 |
+| [42:27](https://youtu.be/MjkzIf-nkw4?t=2547) | Spring AI: dependency, configuration, `ChatClient`, secrets | 74169 |
+| [47:40](https://youtu.be/MjkzIf-nkw4?t=2860) | Live: Spring AI configuration, fake vs real provider | 74169 |
+| [54:42](https://youtu.be/MjkzIf-nkw4?t=3282) | Part 2: the application (requirements, architecture, request flow) | 73599 |
+| [1:02:48](https://youtu.be/MjkzIf-nkw4?t=3768) | Live: Supabase database | 73599 |
+| [1:05:19](https://youtu.be/MjkzIf-nkw4?t=3919) | REST API, service, generator and error handling | 73599 |
+| [1:12:31](https://youtu.be/MjkzIf-nkw4?t=4351) | Code walkthrough | 73599 |
+| [1:17:16](https://youtu.be/MjkzIf-nkw4?t=4636) | Testing: unit, API and failure tests | 73599 |
+| [1:21:05](https://youtu.be/MjkzIf-nkw4?t=4865) | Live: running and breaking the tests | 73599 |
+| [1:28:11](https://youtu.be/MjkzIf-nkw4?t=5291) | Live demo on the deployed app | 73599 |
+| [1:49:58](https://youtu.be/MjkzIf-nkw4?t=6598) | Deployment: Docker, Render, Supabase, configuration | 73599 |
+| [1:52:45](https://youtu.be/MjkzIf-nkw4?t=6765) | Live: Render deployment | 73599 |
+| [1:56:29](https://youtu.be/MjkzIf-nkw4?t=6989) | Limitations, key takeaways, references | both |
+| [1:58:34](https://youtu.be/MjkzIf-nkw4?t=7114) | Repository tour | 73599 |
+| [2:01:53](https://youtu.be/MjkzIf-nkw4?t=7313) | Thank you | both |
 
-Adjust these after recording so they match the video.
+Click a time to open the video at that point.
 
 ## Application overview
 
