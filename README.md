@@ -17,6 +17,7 @@ We designed the demo application together. The Git history and pull requests sho
 - YouTube recording: https://youtu.be/MjkzIf-nkw4
 - PowerPoint: [presentation (Google Slides)](https://docs.google.com/presentation/d/1wfuE0kT01zxizSdFOgJIKRL0Rnb5Rd6H/edit?usp=sharing) · [download presentation.pptx](presentation.pptx)
 - Hosted demo: https://presentation-a15-llm-java.onrender.com/
+  - Database note: the recording shows the hosted demo on Supabase PostgreSQL. On 27 December 2026 its database moved to Neon PostgreSQL (free plan, same schema via Flyway, existing quizzes copied over), because Supabase's free plan allows only two active projects. No code changed; only `DATABASE_URL`, `DB_USER` and `DB_PASSWORD` on Render.
 
 ## Learning objectives
 
